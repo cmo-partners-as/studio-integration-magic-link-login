@@ -3,7 +3,7 @@
 Passwordless sign-in. The person types an email address and gets one email with a link and a 6-digit code. The link or the code signs them in.
 It is throttled per address and per IP, and the page shows a 60 second countdown before "Send again". Plain Node.js 22, no dependencies.
 
-Built by CMO Partners. **Used in:** CMO Studio.
+Built by CMO Partners. **Used in:** [CMO Studio](https://studio.cmopartners.co/).
 
 ## When to use it
 
