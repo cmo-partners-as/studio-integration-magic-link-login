@@ -1,0 +1,12 @@
+{
+  "name": "magic-link-login-example",
+  "version": "1.0.0",
+  "description": "Passwordless email login: a link and a 6-digit code, throttled per email, with a 60 second resend countdown. No dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/auth.test.js"
+  }
+}

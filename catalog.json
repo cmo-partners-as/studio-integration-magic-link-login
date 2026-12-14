@@ -1,0 +1,10 @@
+{
+  "slug": "magic-link-login",
+  "name": "Email magic-link and code login",
+  "category": "signing",
+  "summary": "Passwordless login by email link plus 6-digit code, with per-email throttling and a 60 second resend countdown.",
+  "usedIn": ["CMO Studio"],
+  "language": "Node.js",
+  "needs": ["PUBLIC_URL", "SESSION_SECRET", "CMO_MAIL_URL", "CMO_MAIL_API_KEY", "MAIL_FROM", "ALLOWED_EMAILS", "APP_NAME"],
+  "deployable": true
+}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in to {{APP_NAME}}</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 26rem; margin: 4rem auto; padding: 0 1rem; }
+    input, button { font: inherit; padding: .6rem .8rem; margin: .25rem 0; }
+    input { width: 100%; box-sizing: border-box; }
+    button { cursor: pointer; margin-right: .5rem; }
+    button:disabled { cursor: default; opacity: .6; }
+    .err { color: #b00020; min-height: 1.5rem; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Sign in to {{APP_NAME}}</h1>
+
+  <form id="ask">
+    <label>Email<input id="email" type="email" autocomplete="email" required></label>
+    <button id="go">Send me a link</button>
+  </form>
+
+  <section id="sent" class="hidden">
+    <h2>Check your inbox</h2>
+    <p>If this address can sign in, a link and a 6-digit code are on their way. Use the link, or type the code here.</p>
+    <form id="codeForm">
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">
+      <button>Sign in</button>
+    </form>
+    <p>
+      <button id="back" type="button">Back</button>
+      <button id="again" type="button" disabled>Send again</button>
+    </p>
+  </section>
+
+  <p class="err" id="err"></p>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    // The server sends at most one email a minute to an address. Every way to send again waits that minute and
+    // shows the seconds, instead of a click that silently sends nothing.
+    let lastSent = null;       // { email, at }
+    let timer = null;
+
+    function waitLeft(wait) {
+      if (!lastSent || lastSent.email !== $('email').value.trim().toLowerCase()) return 0;
+      return Math.max(0, wait - Math.floor((Date.now() - lastSent.at) / 1000));
+    }
+    function tick() {
+      const left = waitLeft(60);
+      const again = $('again');
+      again.disabled = left > 0;
+      again.textContent = left > 0 ? `Send again in 0:${String(left).padStart(2, '0')}` : 'Send again';
+      if (left === 0 && timer) { clearInterval(timer); timer = null; }
+    }
+    function startCountdown() {
+      lastSent = { email: $('email').value.trim().toLowerCase(), at: Date.now() };
+      tick();
+      if (!timer) timer = setInterval(tick, 1000);
+    }
+    async function post(path, body) {
+      const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      return { ok: r.ok, status: r.status, json: await r.json().catch(() => ({})) };
+    }
+    async function send() {
+      $('err').textContent = '';
+      const r = await post('/api/login', { email: $('email').value });
+      if (!r.ok) { $('err').textContent = 'Something went wrong. Try again.'; return; }
+      $('ask').classList.add('hidden');
+      $('sent').classList.remove('hidden');
+      startCountdown();
+    }
+    $('ask').addEventListener('submit', (e) => { e.preventDefault(); send(); });
+    $('again').addEventListener('click', () => { if (waitLeft(60) === 0) send(); });
+    $('back').addEventListener('click', () => { $('sent').classList.add('hidden'); $('ask').classList.remove('hidden'); });
+    $('codeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('err').textContent = '';
+      const r = await post('/api/login/code', { code: $('code').value });
+      if (r.ok) location.href = r.json.next || '/me';
+      else $('err').textContent = r.status === 429 ? 'Too many wrong codes. Wait an hour or use the link.' : 'That code did not work.';
+    });
+  </script>
+</body>
+</html>

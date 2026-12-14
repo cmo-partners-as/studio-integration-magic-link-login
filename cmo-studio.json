@@ -1,0 +1,54 @@
+{
+  "name": "Email magic-link login",
+  "description": "Passwordless sign-in: people get an email with a link and a 6-digit code. Throttled per address, with a resend countdown on the page.",
+  "runtime": "node",
+  "startup": "npm start",
+  "size": "small",
+  "database": false,
+  "mail": true,
+  "category": "Identity and signing",
+  "author": "mhemrwq7",
+  "env": [
+    {
+      "name": "SESSION_SECRET",
+      "description": "Made for you at the deploy: a random secret that binds the 6-digit codes to their links.",
+      "secret": true,
+      "generate": true
+    },
+    {
+      "name": "PUBLIC_URL",
+      "description": "The public address of this app without a slash at the end, e.g. https://login.yourcompany.com. The emailed link points here.",
+      "secret": false
+    },
+    {
+      "name": "CMO_MAIL_URL",
+      "description": "Address of CMO Studio Mail. Studio fills this when mail is switched on for the project (create_mail_api_key).",
+      "secret": false
+    },
+    {
+      "name": "CMO_MAIL_API_KEY",
+      "description": "Studio Mail API key. Studio fills this (create_mail_api_key). Empty: links and codes are only printed in the project's logs.",
+      "secret": true
+    },
+    {
+      "name": "MAIL_FROM",
+      "description": "Sender of the email on your verified Studio Mail domain, e.g. Login <login@yourdomain.com>.",
+      "secret": false
+    },
+    {
+      "name": "ALLOWED_EMAILS",
+      "description": "Optional. Comma separated addresses that may sign in. Empty: anyone.",
+      "secret": false
+    },
+    {
+      "name": "APP_NAME",
+      "description": "Optional. Name shown in the email and on the page. Empty: My app.",
+      "secret": false
+    }
+  ],
+  "asks": [
+    "Deploy this and let only our team addresses sign in",
+    "Keep sessions in my project's database instead of memory",
+    "Change the email text and the app name"
+  ]
+}
